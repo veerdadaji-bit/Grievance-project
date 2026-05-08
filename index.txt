@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>Ticket System</title>
+
+<style>
+body { font-family: Arial; max-width: 500px; margin: auto; }
+.card { padding: 10px; margin: 10px; border: 1px solid #ddd; border-radius: 10px; }
+input { width: 100%; padding: 8px; margin: 5px 0; }
+button { padding: 8px; width: 100%; margin: 5px 0; }
+</style>
+</head>
+
+<body>
+
+<h2>🎫 Ticket System</h2>
+
+<!-- USER -->
+<div class="card">
+<h3>Submit Ticket</h3>
+<input id="title" placeholder="Title">
+<input id="problem" placeholder="Problem">
+<button onclick="submitTicket()">Submit</button>
+</div>
+
+<div class="card">
+<h3>Check Ticket</h3>
+<input id="tid" placeholder="Ticket ID">
+<button onclick="check()">Check</button>
+<div id="result"></div>
+</div>
+
+<hr>
+
+<!-- ADMIN LOGIN -->
+<div class="card">
+<h3>Admin Login</h3>
+<input id="user" placeholder="Username">
+<input id="pass" placeholder="Password">
+<button onclick="login()">Login</button>
+</div>
+
+<!-- ADMIN PANEL -->
+<div class="card" id="admin" style="display:none;">
+<h3>Admin Panel</h3>
+
+<button onclick="loadAll()">All</button>
+<button onclick="filter('high')">High</button>
+<button onclick="filter('medium')">Medium</button>
+<button onclick="filter('low')">Low</button>
+
+<div id="tickets"></div>
+</div>
+
+<script>
+const API = "http://127.0.0.1:8000";
+
+// -------- USER ----------
+async function submitTicket(){
+let title = document.getElementById("title").value;
+let problem = document.getElementById("problem").value;
+
+let res = await fetch(`${API}/tickets?title=${title}&problem=${problem}&location=NA`);
+let data = await res.json();
+
+alert("Ticket ID: " + data.ticket_id);
+}
+
+async function check(){
+let id = document.getElementById("tid").value;
+
+let res = await fetch(`${API}/ticket/${id}`);
+let data = await res.json();
+
+document.getElementById("result").innerHTML =
+"Status: " + data.status + "<br>Priority: " + data.priority;
+}
+
+// -------- ADMIN LOGIN ----------
+async function login(){
+let u = document.getElementById("user").value;
+let p = document.getElementById("pass").value;
+
+let res = await fetch(`${API}/admin/login?username=${u}&password=${p}`, {method:"POST"});
+let data = await res.json();
+
+if(data.status === "success"){
+document.getElementById("admin").style.display = "block";
+alert("Login success");
+}
+else alert("Failed");
+}
+
+// -------- ADMIN ----------
+async function loadAll(){
+let res = await fetch(`${API}/admin/tickets`);
+let data = await res.json();
+show(data);
+}
+
+async function filter(p){
+let res = await fetch(`${API}/admin/filter?priority=${p}`);
+let data = await res.json();
+show(data);
+}
+
+function show(data){
+let html = "";
+
+data.forEach(t=>{
+html += `
+<div>
+<b>${t.id}</b> - ${t.priority} - ${t.status}<br>
+<button onclick="update('${t.id}','open')">Open</button>
+<button onclick="update('${t.id}','closed')">Close</button>
+</div>
+<hr>`;
+});
+
+document.getElementById("tickets").innerHTML = html;
+}
+
+async function update(id,status){
+await fetch(`${API}/admin/tickets/${id}?status=${status}`, {method:"PATCH"});
+loadAll();
+}
+</script>
+
+</body>
+</html>

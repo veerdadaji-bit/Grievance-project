@@ -1,0 +1,118 @@
+ <!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Public Grievance Portal</title>
+<link rel="stylesheet" href="/static/css/style.css">
+</head>
+<body>
+
+<nav>
+  <h1>Public <span>Grievance</span></h1>
+  <button class="btn btn-dark" onclick="showAdminLogin()">Admin Login</button>
+</nav>
+
+<div id="page-home" class="page active">
+  <div class="hero">
+    <h2>Your voice matters.</h2>
+    <p>Report issues with roads, water, electricity or any civic service. Track your grievance in real time.</p>
+    <div class="cta">
+      <button class="btn btn-red" onclick="go('page-submit')">Submit a Ticket</button>
+      <button class="btn btn-out" onclick="go('page-check')">Already Submitted</button>
+    </div>
+  </div>
+</div>
+
+<div id="page-submit" class="page">
+  <div class="wrap">
+    <button class="back" onclick="go('page-home')">← Back</button>
+    <div class="card">
+      <h2>Submit Grievance</h2>
+      <p>Fill in your issue details. You will receive a unique Ticket ID.</p>
+      <label>Title</label>
+      <input id="s-title" placeholder="e.g. Open drain on MG Road">
+      <label>Problem</label>
+      <textarea id="s-problem" placeholder="Describe the problem in detail..."></textarea>
+      <label>Location</label>
+      <input id="s-loc" placeholder="e.g. Ward 12, Sector 4">
+      <label>Your Name</label>
+      <input id="s-name" placeholder="Your full name">
+      <button class="btn btn-red btn-full" id="submit-btn" onclick="submitTicket()">Submit Grievance</button>
+      <div class="result-box" id="submit-result">
+        <div class="tid" id="r-tid"></div>
+        <small id="r-note"></small>
+        <div id="track-inline" style="display:none">
+          <input id="inline-tid" readonly style="margin-bottom:8px">
+          <button class="btn btn-out" style="width:100%;padding:10px" onclick="trackInline()">Track This Ticket</button>
+          <div class="s-card" id="inline-status">
+            <div class="s-row"><div class="s-id" id="is-id"></div><div class="badge" id="is-badge"></div></div>
+            <div class="s-title" id="is-title"></div>
+            <div class="s-prob"  id="is-prob"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div id="page-check" class="page">
+  <div class="wrap">
+    <button class="back" onclick="go('page-home')">← Back</button>
+    <div class="card">
+      <h2>Track Your Ticket</h2>
+      <p>Enter your Ticket ID to see current status.</p>
+      <label>Ticket ID</label>
+      <input id="c-tid" placeholder="e.g. GRV-0001">
+      <button class="btn btn-red btn-full" onclick="checkTicket()">Check Status</button>
+      <div class="s-card" id="s-card">
+        <div class="s-row"><div class="s-id" id="s-id"></div><div class="badge" id="s-badge"></div></div>
+        <div class="s-title" id="s-title-text"></div>
+        <div class="s-prob"  id="s-prob"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div id="page-admin" class="page">
+  <div class="admin-wrap">
+    <button class="back" onclick="go('page-home')">← Logout</button>
+    <h2>Admin Panel</h2>
+    <p>Tickets sorted by priority. Start, close, or move priority.</p>
+    <div class="p-section">
+      <div class="p-head"><div class="dot d-h"></div><div class="p-label" style="color:#e74c3c">High Priority</div></div>
+      <div id="t-high"></div>
+    </div>
+    <div class="p-section">
+      <div class="p-head"><div class="dot d-m"></div><div class="p-label" style="color:#e67e22">Medium Priority</div></div>
+      <div id="t-med"></div>
+    </div>
+    <div class="p-section">
+      <div class="p-head"><div class="dot d-l"></div><div class="p-label" style="color:#27ae60">Low Priority</div></div>
+      <div id="t-low"></div>
+    </div>
+    <div class="p-section">
+      <div class="p-head"><div class="dot d-p"></div><div class="p-label" style="color:#aaa">Rejected / Private</div></div>
+      <div id="t-priv"></div>
+    </div>
+  </div>
+</div>
+
+<div id="adminScreen">
+  <div class="login-box">
+    <h2>Admin Access</h2>
+    <p>Restricted to authorized personnel only.</p>
+    <label>Username</label><input id="a-user" placeholder="Enter username">
+    <label style="margin-top:14px">Password</label>
+    <input id="a-pass" type="password" placeholder="Enter password">
+    <div class="err" id="a-err">Incorrect credentials. Try again.</div>
+    <button class="btn btn-red btn-full" onclick="adminLogin()">Login</button>
+    <button class="btn btn-out btn-full" style="margin-top:10px" onclick="hideAdmin()">Cancel</button>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script src="/static/js/script.js"></script>
+</body>
+</html>
